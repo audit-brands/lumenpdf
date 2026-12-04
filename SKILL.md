@@ -20,13 +20,31 @@ Two scripts, one provenance model. Resolve all script paths against this skill's
 | Script | Purpose |
 |---|---|
 | `scripts/ocr_pdf.py` | Extract text from any PDF. Per-page hybrid: exact text layer when available, tesseract OCR for scanned pages. Page-marked Markdown transcript, optional rendered images, optional provenance JSON. |
+| `scripts/render_md.py` | Render a Markdown document to a styled PDF for review: headings/tables/code, review-stamp header, provenance JSON. Pairs with the yelp-ia-workpaper skill's validate gates for workpaper submission. |
 | `scripts/annotate_pdf.py` | Create annotated evidence exhibits: red boxes around deciding language, blue PASS/FAIL/NOTE/CONTRAST banner, PNG per exhibit. Text-layer mode (pymupdf) and OCR mode (tesseract TSV + PIL), chosen per page. |
+
+## Render Markdown to PDF
+
+```bash
+python3 <skill-dir>/scripts/render_md.py workpaper.md [--stamp "Prepared for manager review -- 2026-12-04"] [--draft]
+```
+
+| Option | Purpose |
+|---|---|
+| `[out.pdf]` | Output path (default `<stem>_<date>.pdf` next to input) |
+| `--stamp` | Review stamp header text |
+| `--draft` | Yellow DRAFT stamp instead of blue |
+| `--title` | Override the document title |
+
+Writes a provenance JSON (source, sha256, renderer, date) next to the PDF.
+Dependencies: `pip install markdown` (in addition to pymupdf).
 
 ## Install (per OS)
 
 | Component | Role | License | Install |
 |---|---|---|---|
 | PyMuPDF (`pymupdf`) | PDF parsing, text extraction, page rendering | AGPL-3.0 or Artifex commercial | `pip install pymupdf` |
+| `markdown` | Markdown-to-HTML for render_md.py | BSD | `pip install markdown` |
 | Pillow (`pillow`) | Image drawing for OCR-mode annotation exhibits | MIT-CMU | `pip install pillow` |
 | Tesseract OCR | OCR of image-based pages; TSV word coordinates for annotation | Apache-2.0 | per-OS commands below |
 
